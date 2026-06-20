@@ -1,0 +1,105 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../config/site';
+import { welcome } from '../config/content';
+
+const accentMap: Record<string, { border: string; tint: string }> = {
+  sky: {
+    border: 'var(--color-sky)',
+    tint: 'bg-[var(--color-sky)]/5',
+  },
+  trail: {
+    border: 'var(--color-trail)',
+    tint: 'bg-[var(--color-trail)]/5',
+  },
+  sunset: {
+    border: 'var(--color-sunset)',
+    tint: 'bg-[var(--color-sunset)]/5',
+  },
+  berry: {
+    border: 'var(--color-berry)',
+    tint: 'bg-[var(--color-berry)]/5',
+  },
+  bark: {
+    border: 'var(--color-bark)',
+    tint: 'bg-[var(--color-bark)]/5',
+  },
+};
+---
+
+<BaseLayout title="Welcome" description={site.tagline}>
+  <section class="relative overflow-hidden">
+    <div class="absolute inset-0 bg-gradient-to-b from-[var(--color-sky)]/25 to-[var(--color-trail-dust)] pointer-events-none"></div>
+
+    <div class="max-w-4xl mx-auto px-4 py-10 md:py-16 relative">
+      <!-- Hero -->
+      <div class="grid md:grid-cols-2 gap-8 items-center mb-10">
+        <div>
+          <h1 class="font-[family-name:var(--font-heading)] text-4xl md:text-5xl text-[var(--color-pine)] leading-tight mb-6">
+            {welcome.headline}
+          </h1>
+          <p class="text-xl font-semibold text-[var(--color-pine)] leading-relaxed mb-4">
+            {welcome.intro[0]}
+          </p>
+          <p class="text-[var(--color-bark)] leading-relaxed mb-3">
+            {welcome.intro[1]}
+          </p>
+          <p class="text-[var(--color-bark)] leading-relaxed">
+            {welcome.intro[2]}
+          </p>
+        </div>
+        <div class="card overflow-hidden aspect-[4/3]">
+          <img
+            src={site.heroImage}
+            alt={`${site.shortName} — wooded retreat near Eagle Springs Lake`}
+            class="w-full h-full object-cover"
+            loading="eager"
+          />
+        </div>
+      </div>
+
+      <!-- Jump navigation -->
+      <nav class="flex flex-wrap gap-2 mb-10" aria-label="Jump to section">
+        {welcome.sections.map((section) => (
+          <a href={`#${section.id}`} class="nav-pill nav-pill-inactive text-sm">
+            <span aria-hidden="true">{section.emoji}</span>
+            {section.title}
+          </a>
+        ))}
+      </nav>
+
+      <!-- Section cards -->
+      <div class="space-y-6">
+        {welcome.sections.map((section, i) => {
+          const accent = accentMap[section.accent] ?? accentMap.trail;
+          const altTint = i % 2 === 1 ? accent.tint : '';
+          return (
+            <article
+              id={section.id}
+              class:list={['card p-6 md:p-8 border-l-4 scroll-mt-24', altTint]}
+              style={`border-left-color: ${accent.border}`}
+            >
+              <div class="flex items-start gap-3 mb-4">
+                <span class="text-3xl shrink-0" aria-hidden="true">{section.emoji}</span>
+                <h2 class="font-[family-name:var(--font-heading)] text-2xl text-[var(--color-pine)] leading-tight">
+                  {section.title}
+                </h2>
+              </div>
+
+              <div class="space-y-4 text-[var(--color-bark)] leading-relaxed">
+                {section.paragraphs.map((p) => <p>{p}</p>)}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <!-- CTAs -->
+      <div class="flex flex-wrap gap-3 mt-12 pt-6 border-t border-[var(--color-pine)]/10">
+        <a href="/explore-the-area" class="btn-primary">Explore the Area</a>
+        <a href="/tour-the-home" class="nav-pill nav-pill-inactive">Tour the Home</a>
+        <a href="/lake-access" class="nav-pill nav-pill-inactive">Lake Access Explained</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

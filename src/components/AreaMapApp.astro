@@ -1,0 +1,572 @@
+---
+import {
+  areaPins,
+  sidebarPins,
+  categoryColors,
+} from '../config/adventures';
+import { categoryIcons, pinIconKey } from '../config/areaIcons';
+import {
+  illustratedMapImage,
+  illustratedMapHotspots,
+} from '../config/illustratedMap';
+import type { AreaPin } from '../config/adventures';
+
+const pinById = Object.fromEntries(areaPins.map((pin) => [pin.id, pin]));
+
+function pinIconColor(pin: AreaPin) {
+  return pin.isProperty ? '#C1666B' : categoryColors[pin.category];
+}
+
+function pinTimeLabel(pin: AreaPin) {
+  return pin.travelTime || pin.distance || '';
+}
+---
+
+<section class="area-map-section">
+  <div id="area-map-app" class="area-map-shell">
+    <aside class="area-sidebar" aria-label="Nearby places">
+      <div id="area-sidebar-list" class="area-sidebar-list">
+        {sidebarPins.map((pin) => {
+          const iconKey = pinIconKey(pin.isProperty, pin.category);
+          const iconHtml = categoryIcons[iconKey] || categoryIcons.recreation;
+          const timeLabel = pinTimeLabel(pin);
+          return (
+            <button
+              type="button"
+              class:list={['area-sidebar-item', pin.isProperty && 'is-property']}
+              data-item-id={pin.id}
+              aria-expanded="false"
+            >
+              <span
+                class="area-sidebar-icon"
+                style={`--icon-color:${pinIconColor(pin)}`}
+                set:html={iconHtml}
+              />
+              <span class="area-sidebar-body">
+                <span class="area-sidebar-name">{pin.name}</span>
+                {timeLabel && <span class="area-sidebar-time">{timeLabel}</span>}
+                <div class="area-sidebar-details hidden">
+                  <p class="area-sidebar-caption">{pin.caption}</p>
+                  {pin.url && (
+                    <a
+                      href={pin.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="area-sidebar-link"
+                    >
+                      Visit website ↗
+                    </a>
+                  )}
+                </div>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </aside>
+
+    <div class="area-map-wrap">
+      <div id="area-map" class="area-map">
+        <div id="area-map-viewport" class="area-map-viewport">
+          <div class="area-map-image-wrap">
+            <img
+              src={illustratedMapImage}
+              alt="Illustrated map of recreation, lakes, and towns near Island View Lane"
+              class="area-map-image"
+              width="1024"
+              height="768"
+              loading="eager"
+              decoding="async"
+            />
+            <div class="area-map-hotspots">
+              {illustratedMapHotspots.map((hotspot, index) => {
+                const pin = pinById[hotspot.pinId];
+                if (!pin) return null;
+                return (
+                  <button
+                    type="button"
+                    class:list={['area-map-hotspot', pin.isProperty && 'is-property']}
+                    data-pin-id={hotspot.pinId}
+                    data-hotspot-index={index}
+                    style={`left: ${hotspot.x}%; top: ${hotspot.y}%`}
+                    aria-label={pin.name}
+                  />
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="area-map-controls" aria-label="Map controls">
+        <button type="button" id="area-zoom-in" class="area-map-control-btn" aria-label="Zoom in">+</button>
+        <button type="button" id="area-zoom-out" class="area-map-control-btn" aria-label="Zoom out">−</button>
+        <button type="button" id="area-locate" class="area-map-control-btn" aria-label="Return to property">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+        </button>
+      </div>
+
+      <div class="area-map-actions">
+        <button type="button" id="area-share" class="area-map-action-btn">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+          Share
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const PROPERTY_PIN_ID = 'island-view-lane';
+
+  const sidebarList = document.getElementById('area-sidebar-list');
+  const mapViewport = document.getElementById('area-map-viewport');
+  const mapContainer = document.getElementById('area-map');
+  const zoomInBtn = document.getElementById('area-zoom-in');
+  const zoomOutBtn = document.getElementById('area-zoom-out');
+  const locateBtn = document.getElementById('area-locate');
+  const shareBtn = document.getElementById('area-share');
+
+  let activePinId = null;
+  let mapScale = 1;
+  const mapDebug = new URLSearchParams(window.location.search).has('mapDebug');
+
+  if (mapDebug) {
+    document.documentElement.classList.add('area-map-debug');
+  }
+
+  function updateActiveStates(id) {
+    activePinId = id;
+
+    document.querySelectorAll('.area-sidebar-item').forEach((el) => {
+      const isActive = el.dataset.itemId === id;
+      el.classList.toggle('is-active', isActive);
+      el.setAttribute('aria-expanded', String(isActive));
+      el.querySelector('.area-sidebar-details')?.classList.toggle('hidden', !isActive);
+    });
+
+    document.querySelectorAll('.area-map-hotspot').forEach((el) => {
+      el.classList.toggle('is-active', el.dataset.pinId === id);
+    });
+  }
+
+  function clearActiveStates() {
+    activePinId = null;
+    document.querySelectorAll('.area-sidebar-item').forEach((el) => {
+      el.classList.remove('is-active');
+      el.setAttribute('aria-expanded', 'false');
+      el.querySelector('.area-sidebar-details')?.classList.add('hidden');
+    });
+    document.querySelectorAll('.area-map-hotspot').forEach((el) => {
+      el.classList.remove('is-active');
+    });
+  }
+
+  function focusHotspot(id) {
+    const hotspot = document.querySelector(`.area-map-hotspot[data-pin-id="${id}"]`);
+    if (!hotspot || !mapContainer) return;
+
+    const containerRect = mapContainer.getBoundingClientRect();
+    const hotspotRect = hotspot.getBoundingClientRect();
+    const offsetX = hotspotRect.left + hotspotRect.width / 2 - containerRect.left - containerRect.width / 2;
+    const offsetY = hotspotRect.top + hotspotRect.height / 2 - containerRect.top - containerRect.height / 2;
+
+    mapViewport?.style.setProperty('--pan-x', `${-offsetX / mapScale}px`);
+    mapViewport?.style.setProperty('--pan-y', `${-offsetY / mapScale}px`);
+  }
+
+  function resetMapView() {
+    mapScale = 1;
+    mapViewport?.style.setProperty('--map-scale', '1');
+    mapViewport?.style.setProperty('--pan-x', '0px');
+    mapViewport?.style.setProperty('--pan-y', '0px');
+  }
+
+  function showDetail(id, { scrollIntoView = true, focusMap = true } = {}) {
+    if (activePinId === id) {
+      clearActiveStates();
+      return;
+    }
+
+    updateActiveStates(id);
+
+    const activeRow = document.querySelector(`.area-sidebar-item[data-item-id="${id}"]`);
+    if (scrollIntoView && activeRow) {
+      activeRow.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+
+    if (focusMap) {
+      focusHotspot(id);
+    }
+  }
+
+  sidebarList?.addEventListener('click', (e) => {
+    if (e.target.closest('.area-sidebar-link')) return;
+    const btn = e.target.closest('.area-sidebar-item');
+    if (!btn) return;
+    showDetail(btn.dataset.itemId, { scrollIntoView: false, focusMap: false });
+  });
+
+  document.querySelectorAll('.area-map-hotspot').forEach((hotspot) => {
+    hotspot.addEventListener('click', () => {
+      showDetail(hotspot.dataset.pinId, { scrollIntoView: true, focusMap: false });
+    });
+  });
+
+  zoomInBtn?.addEventListener('click', () => {
+    mapScale = Math.min(mapScale + 0.25, 2.5);
+    mapViewport?.style.setProperty('--map-scale', String(mapScale));
+  });
+
+  zoomOutBtn?.addEventListener('click', () => {
+    mapScale = Math.max(mapScale - 0.25, 1);
+    mapViewport?.style.setProperty('--map-scale', String(mapScale));
+    if (mapScale === 1) {
+      mapViewport?.style.setProperty('--pan-x', '0px');
+      mapViewport?.style.setProperty('--pan-y', '0px');
+    }
+  });
+
+  locateBtn?.addEventListener('click', () => {
+    resetMapView();
+    showDetail(PROPERTY_PIN_ID, { scrollIntoView: true, focusMap: false });
+  });
+
+  shareBtn?.addEventListener('click', async () => {
+    const shareData = {
+      title: 'Explore the Area — Island View Lane',
+      text: 'Interactive map of lake access, trails, and recreation near Eagle Springs Lake.',
+      url: window.location.href,
+    };
+    const defaultLabel = shareBtn.innerHTML;
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+      } else {
+        await navigator.clipboard.writeText(window.location.href);
+        shareBtn.textContent = 'Link copied!';
+        setTimeout(() => { shareBtn.innerHTML = defaultLabel; }, 2000);
+      }
+    } catch {
+      /* user cancelled share */
+    }
+  });
+
+  const pinParam = new URLSearchParams(window.location.search).get('pin');
+  if (pinParam) {
+    showDetail(pinParam, { scrollIntoView: true, focusMap: false });
+  }
+</script>
+
+<style>
+  .area-map-section {
+    padding-bottom: 1rem;
+  }
+
+  .area-map-shell {
+    display: flex;
+    flex-direction: column;
+    min-height: 420px;
+    border-top: 1px solid color-mix(in srgb, var(--color-pine) 10%, transparent);
+  }
+
+  @media (min-width: 1024px) {
+    .area-map-shell {
+      flex-direction: row;
+      min-height: calc(100vh - 18rem);
+    }
+  }
+
+  .area-sidebar {
+    display: flex;
+    flex-direction: column;
+    background: var(--color-snow);
+    border-bottom: 1px solid color-mix(in srgb, var(--color-pine) 8%, transparent);
+    max-height: 280px;
+  }
+
+  @media (min-width: 1024px) {
+    .area-sidebar {
+      width: 340px;
+      flex-shrink: 0;
+      max-height: calc(100vh - 18rem);
+      border-bottom: none;
+      border-right: 1px solid color-mix(in srgb, var(--color-pine) 8%, transparent);
+    }
+  }
+
+  .area-sidebar-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0.5rem 0.75rem;
+    min-height: 0;
+  }
+
+  .area-sidebar-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.75rem 0.625rem;
+    border-radius: 0.625rem;
+    text-align: left;
+    transition: background 0.15s, border-color 0.15s;
+    border-left: 3px solid transparent;
+  }
+
+  .area-sidebar-item:hover {
+    background: color-mix(in srgb, var(--color-trail) 8%, var(--color-snow));
+  }
+
+  .area-sidebar-item.is-active {
+    background: color-mix(in srgb, var(--color-trail) 12%, var(--color-snow));
+    border-left-color: var(--color-trail);
+  }
+
+  .area-sidebar-item.is-property .area-sidebar-name {
+    font-weight: 800;
+  }
+
+  .area-sidebar-icon {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--icon-color) 18%, var(--color-snow));
+    color: var(--icon-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 0.125rem;
+  }
+
+  .area-sidebar-icon :global(svg) {
+    width: 18px;
+    height: 18px;
+  }
+
+  .area-sidebar-body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .area-sidebar-name {
+    font-weight: 700;
+    font-size: 0.875rem;
+    color: var(--color-pine);
+    line-height: 1.3;
+  }
+
+  .area-sidebar-time {
+    font-size: 0.75rem;
+    color: var(--color-bark);
+    margin-top: 0.125rem;
+  }
+
+  .area-sidebar-details {
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid color-mix(in srgb, var(--color-pine) 8%, transparent);
+  }
+
+  .area-sidebar-caption {
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    color: var(--color-bark);
+  }
+
+  .area-sidebar-link {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--color-trail);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .area-sidebar-link:hover {
+    color: var(--color-pine);
+  }
+
+  .area-map-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 280px;
+    /* Preserve map aspect ratio (1024×768) so the full image fits without cropping */
+    aspect-ratio: 4 / 3;
+  }
+
+  @media (min-width: 1024px) {
+    .area-map-wrap {
+      min-height: 0;
+      height: auto;
+      max-height: calc(100vh - 18rem);
+    }
+  }
+
+  .area-map {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: var(--color-trail-dust);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .area-map-viewport {
+    --map-scale: 1;
+    --pan-x: 0px;
+    --pan-y: 0px;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: translate(var(--pan-x), var(--pan-y)) scale(var(--map-scale));
+    transform-origin: center center;
+    transition: transform 0.35s ease;
+  }
+
+  .area-map-image-wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    line-height: 0;
+  }
+
+  .area-map-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    user-select: none;
+    pointer-events: none;
+  }
+
+  .area-map-hotspots {
+    position: absolute;
+    inset: 0;
+  }
+
+  .area-map-hotspot {
+    position: absolute;
+    width: 44px;
+    height: 44px;
+    margin-left: -22px;
+    margin-top: -22px;
+    border-radius: 50%;
+    background: transparent;
+    border: 2px solid transparent;
+    cursor: pointer;
+    z-index: 10;
+    transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+  }
+
+  .area-map-hotspot:hover {
+    border-color: color-mix(in srgb, var(--color-trail) 50%, transparent);
+    background: color-mix(in srgb, var(--color-trail) 12%, transparent);
+  }
+
+  .area-map-hotspot.is-active {
+    border-color: var(--color-trail);
+    background: color-mix(in srgb, var(--color-trail) 25%, transparent);
+    box-shadow:
+      0 0 0 3px var(--color-snow),
+      0 0 0 5px var(--color-trail);
+    transform: scale(1.2);
+    z-index: 20;
+  }
+
+  .area-map-hotspot.is-property.is-active {
+    border-color: #c1666b;
+    background: color-mix(in srgb, #c1666b 25%, transparent);
+    box-shadow:
+      0 0 0 3px var(--color-snow),
+      0 0 0 5px #c1666b;
+  }
+
+  .area-map-controls {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    z-index: 500;
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+
+  .area-map-control-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--color-snow);
+    color: var(--color-pine);
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow-soft);
+    border: 1px solid color-mix(in srgb, var(--color-pine) 10%, transparent);
+    transition: background 0.15s;
+  }
+
+  .area-map-control-btn:hover {
+    background: var(--color-trail-dust);
+  }
+
+  .area-map-actions {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    z-index: 500;
+  }
+
+  .area-map-action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.5rem 0.875rem;
+    border-radius: var(--radius-pill);
+    font-size: 0.75rem;
+    font-weight: 700;
+    background: var(--color-snow);
+    color: var(--color-pine);
+    box-shadow: var(--shadow-soft);
+    border: 1px solid color-mix(in srgb, var(--color-pine) 10%, transparent);
+  }
+
+  .area-map-action-btn:hover {
+    background: var(--color-trail-dust);
+  }
+
+  /* Add ?mapDebug=1 to the URL to show hotspot circles while calibrating positions */
+  :global(html.area-map-debug) .area-map-hotspot {
+    border-color: color-mix(in srgb, var(--color-trail) 70%, transparent);
+    background: color-mix(in srgb, var(--color-trail) 20%, transparent);
+  }
+
+  :global(html.area-map-debug) .area-map-hotspot::after {
+    content: attr(aria-label);
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    transform: translateX(-50%);
+    margin-top: 2px;
+    font-size: 0.625rem;
+    font-weight: 700;
+    color: var(--color-pine);
+    white-space: nowrap;
+    background: var(--color-snow);
+    padding: 0.125rem 0.375rem;
+    border-radius: 0.25rem;
+    pointer-events: none;
+  }
+</style>

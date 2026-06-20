@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7EC8E3"/>
+      <stop offset="100%" stop-color="#F5EDE0"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#sky)"/>
+  <polygon points="600,350 750,200 800,350" fill="#2D5A3D"/>
+  <polygon points="500,350 650,180 700,350" fill="#4A8C5C"/>
+  <rect x="200" y="250" width="280" height="150" fill="#FAFAF7" stroke="#2D5A3D" stroke-width="3"/>
+  <polygon points="200,250 340,150 480,250" fill="#6B4F3A"/>
+  <rect x="260" y="300" width="60" height="80" fill="#7EC8E3" opacity="0.6"/>
+  <rect x="360" y="300" width="60" height="80" fill="#7EC8E3" opacity="0.6"/>
+  <text x="400" y="420" text-anchor="middle" fill="#1E3D2B" font-family="serif" font-size="24">Your hero photo here</text>
+</svg>

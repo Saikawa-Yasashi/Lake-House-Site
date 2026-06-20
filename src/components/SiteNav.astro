@@ -1,0 +1,61 @@
+---
+import { navItems, listingLinks } from '../config/site';
+import { site } from '../config/site';
+
+const currentPath = Astro.url.pathname;
+---
+
+<header class="sticky top-0 z-40 bg-[var(--color-trail-dust)]/95 backdrop-blur-sm border-b border-[var(--color-pine)]/10">
+  <div class="max-w-6xl mx-auto px-4 py-3">
+    <div class="flex items-center justify-between gap-4 mb-3">
+      <a href="/" class="group flex items-center gap-2 min-w-0">
+        <span class="text-2xl" aria-hidden="true">🏔️</span>
+        <div class="min-w-0">
+          <p class="font-[family-name:var(--font-heading)] font-bold text-[var(--color-pine)] text-lg leading-tight truncate">
+            {site.name}
+          </p>
+        </div>
+      </a>
+      <div class="flex items-center gap-2 shrink-0">
+        {listingLinks.map((link) => (
+          <a
+            href={link.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="nav-pill nav-pill-inactive text-xs sm:text-sm"
+          >
+            {link.label}
+            <span aria-hidden="true">↗</span>
+          </a>
+        ))}
+      </div>
+    </div>
+    <nav class="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 scrollbar-hide" aria-label="Main navigation">
+      {navItems.map((item) => {
+        const isActive = currentPath === item.href || (item.href !== '/' && currentPath.startsWith(item.href));
+        return (
+          <a
+            href={item.href}
+            class:list={[
+              'nav-pill shrink-0',
+              isActive ? 'nav-pill-active' : 'nav-pill-inactive',
+            ]}
+            aria-current={isActive ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        );
+      })}
+    </nav>
+  </div>
+</header>
+
+<style>
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+</style>

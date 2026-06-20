@@ -1,0 +1,87 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import SpecTable from '../components/SpecTable.astro';
+import { homeownersGuide } from '../config/content';
+---
+
+<BaseLayout title="Homeowner's Guide & Warranty" description="Home warranty, recent service, and property details for Island View Lane.">
+  <PageHeader
+    title="Homeowner's Guide & Warranty"
+    subtitle="Reassuring details — not desperate ones."
+    emoji="🛡️"
+  />
+
+  <div class="max-w-6xl mx-auto px-4 pb-16 space-y-10">
+    <section class="card p-8 border-l-4 border-[var(--color-trail)]">
+      <h2 class="font-[family-name:var(--font-heading)] text-2xl text-[var(--color-pine)] mb-3">
+        {homeownersGuide.warranty.title}
+      </h2>
+      <p class="text-[var(--color-bark)] leading-relaxed">{homeownersGuide.warranty.body}</p>
+
+      {homeownersGuide.warranty.coverageImage && (
+        <figure class="mt-6 mx-auto max-w-sm text-center">
+          <img
+            src={homeownersGuide.warranty.coverageImage.src}
+            alt={homeownersGuide.warranty.coverageImage.alt}
+            class="w-full rounded-lg border border-[var(--color-pine)]/10"
+            loading="lazy"
+            decoding="async"
+          />
+          <figcaption class="text-sm text-[var(--color-bark)] mt-2">
+            {homeownersGuide.warranty.coverageImage.caption}
+          </figcaption>
+        </figure>
+      )}
+
+      {homeownersGuide.warranty.planUrl && (
+        <p class="mt-5">
+          <a
+            href={homeownersGuide.warranty.planUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 font-bold text-[var(--color-trail)] hover:text-[var(--color-pine)] underline underline-offset-2"
+          >
+            {homeownersGuide.warranty.planLinkLabel}
+            <span aria-hidden="true">↗</span>
+          </a>
+        </p>
+      )}
+
+      <p class="text-sm text-[var(--color-bark)] mt-4 italic border-t border-[var(--color-pine)]/10 pt-4">
+        {homeownersGuide.warranty.disclaimer}
+      </p>
+    </section>
+
+    <section>
+      <h2 class="font-[family-name:var(--font-heading)] text-2xl text-[var(--color-pine)] mb-4">
+        {homeownersGuide.recentService.title}
+      </h2>
+      <ul class="card p-6 grid sm:grid-cols-2 gap-3">
+        {homeownersGuide.recentService.items.map((item) => (
+          <li class="flex gap-2 text-[var(--color-bark)]">
+            <span class="text-[var(--color-trail)] font-bold" aria-hidden="true">✓</span>
+            {item}
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section>
+      <h2 class="font-[family-name:var(--font-heading)] text-2xl text-[var(--color-pine)] mb-4">At a glance</h2>
+      <SpecTable specs={homeownersGuide.specs} />
+    </section>
+
+    <section>
+      <h2 class="font-[family-name:var(--font-heading)] text-2xl text-[var(--color-pine)] mb-4">Systems & notes</h2>
+      <div class="grid md:grid-cols-2 gap-4">
+        {homeownersGuide.systems.map((system) => (
+          <div class="card p-6">
+            <h3 class="font-bold text-[var(--color-pine)] text-lg">{system.title}</h3>
+            <p class="text-[var(--color-bark)] mt-2 leading-relaxed">{system.body}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+</BaseLayout>

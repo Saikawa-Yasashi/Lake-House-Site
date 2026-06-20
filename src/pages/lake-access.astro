@@ -1,0 +1,126 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { lakeAccess } from '../config/content';
+
+const { collage } = lakeAccess;
+---
+
+<BaseLayout title="Lake Access Explained" description="How lake access works at Island View Lane — easement, boat launch, and what to expect.">
+  <PageHeader
+    title={lakeAccess.title}
+    emoji="🌊"
+  />
+
+  <div class="max-w-3xl mx-auto px-4 pb-16 space-y-6">
+    {lakeAccess.paragraphs.map((p, i) => (
+      <p class:list={[
+        'leading-relaxed text-[var(--color-bark)]',
+        i === 0 ? 'text-xl font-semibold text-[var(--color-pine)]' : 'text-lg',
+      ]}>
+        {p}
+      </p>
+    ))}
+
+    <div class="card p-6 mt-8 bg-[var(--color-sky)]/10 border border-[var(--color-sky)]/30">
+      <h2 class="font-[family-name:var(--font-heading)] text-lg text-[var(--color-pine)] mb-2">Quick reference</h2>
+      <ul class="space-y-2 text-[var(--color-bark)]">
+        <li class="flex gap-2"><span class="text-[var(--color-trail)]">✓</span> Private lake access by easement</li>
+        <li class="flex gap-2"><span class="text-[var(--color-trail)]">✓</span> Swimming, kayaking, paddleboarding, fishing</li>
+        <li class="flex gap-2"><span class="text-[var(--color-trail)]">✓</span> Public boat launch minutes away</li>
+        <li class="flex gap-2"><span class="text-[var(--color-bark)]">✗</span> Private dock installation not permitted</li>
+      </ul>
+    </div>
+
+    <p class="text-center pt-4">
+      <a href="/explore-the-area?pin=boat-launch" class="btn-primary">View lake access on the map</a>
+    </p>
+  </div>
+
+  <section class="lake-collage-section" aria-labelledby="lake-collage-heading">
+    <div class="max-w-5xl mx-auto px-4 pb-16">
+      <div class="text-center mb-8">
+        <h2 id="lake-collage-heading" class="font-[family-name:var(--font-heading)] text-2xl md:text-3xl text-[var(--color-pine)]">
+          {collage.title}
+        </h2>
+        <p class="mt-2 text-[var(--color-bark)]">{collage.subtitle}</p>
+      </div>
+
+      <div class="lake-collage-grid">
+        {collage.photos.map((photo, i) => (
+          <figure
+            class:list={[
+              'lake-collage-item',
+              collage.layouts[i] === 'feature' && 'lake-collage-item--feature',
+              collage.layouts[i] === 'wide' && 'lake-collage-item--wide',
+            ]}
+          >
+            <img
+              src={photo.src}
+              alt={photo.alt}
+              loading="lazy"
+              decoding="async"
+            />
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .lake-collage-section {
+    border-top: 1px solid color-mix(in srgb, var(--color-pine) 10%, transparent);
+    padding-top: 2.5rem;
+    background: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--color-sky) 8%, var(--color-trail-dust)),
+      var(--color-trail-dust)
+    );
+  }
+
+  .lake-collage-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-auto-flow: dense;
+    gap: 0.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .lake-collage-grid {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.625rem;
+    }
+  }
+
+  .lake-collage-item {
+    margin: 0;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-soft);
+    aspect-ratio: 1;
+  }
+
+  .lake-collage-item--wide {
+    grid-column: span 2;
+    aspect-ratio: 2 / 1;
+  }
+
+  .lake-collage-item--feature {
+    grid-column: span 2;
+    grid-row: span 2;
+    aspect-ratio: auto;
+  }
+
+  .lake-collage-item img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.35s ease;
+  }
+
+  .lake-collage-item:hover img {
+    transform: scale(1.04);
+  }
+</style>

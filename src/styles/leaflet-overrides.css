@@ -1,0 +1,150 @@
+.leaflet-container {
+  font-family: var(--font-body);
+  border-radius: 0;
+  z-index: 0;
+}
+
+/* Softer basemap — custom watercolor tiles would be a future asset upgrade */
+.area-map-tiles {
+  filter: saturate(0.85) brightness(1.05) contrast(0.95);
+}
+
+.adventure-marker {
+  background: var(--color-snow);
+  border: 3px solid var(--marker-color, var(--color-trail));
+  border-radius: 50%;
+  width: 44px !important;
+  height: 44px !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-pin);
+  transition: transform 0.15s;
+  color: var(--marker-color, var(--color-trail));
+}
+
+.adventure-marker:hover {
+  transform: scale(1.12);
+  z-index: 1000 !important;
+}
+
+.adventure-marker.is-active {
+  transform: scale(1.3);
+  z-index: 1001 !important;
+  box-shadow:
+    0 0 0 3px var(--color-snow),
+    0 0 0 5px var(--marker-color, var(--color-trail)),
+    var(--shadow-pin);
+}
+
+.adventure-marker svg {
+  width: 22px;
+  height: 22px;
+}
+
+.property-marker {
+  background: transparent !important;
+  border: none !important;
+}
+
+.property-marker-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: #c1666b;
+  filter: drop-shadow(0 2px 4px rgba(30, 61, 43, 0.25));
+  transition: transform 0.15s;
+}
+
+.property-marker.is-active .property-marker-inner {
+  transform: scale(1.25);
+  z-index: 1001 !important;
+}
+
+.property-marker-inner svg {
+  width: 28px;
+  height: 28px;
+}
+
+.property-marker-label {
+  font-size: 0.625rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-pine);
+  background: var(--color-snow);
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+  box-shadow: var(--shadow-pin);
+}
+
+.home-marker {
+  background: var(--color-pine);
+  border: 3px solid var(--color-snow);
+  border-radius: 50%;
+  width: 48px !important;
+  height: 48px !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-pin);
+}
+
+.home-marker svg {
+  width: 24px;
+  height: 24px;
+  color: white;
+}
+
+.floor-plan-room {
+  fill: color-mix(in srgb, var(--color-trail) 15%, transparent);
+  stroke: var(--color-trail);
+  stroke-width: 2;
+  cursor: pointer;
+  transition: fill 0.15s, stroke-width 0.15s;
+}
+
+.floor-plan-room:hover {
+  fill: color-mix(in srgb, var(--color-trail) 35%, transparent);
+}
+
+.floor-plan-room.is-active {
+  fill: color-mix(in srgb, var(--color-trail) 45%, transparent);
+  stroke: var(--color-pine);
+  stroke-width: 3;
+  stroke-dasharray: 8 4;
+  animation: trail-dash 1s linear infinite;
+}
+
+@keyframes trail-dash {
+  to {
+    stroke-dashoffset: -12;
+  }
+}
+
+.explore-list-item.is-active {
+  border-color: var(--color-trail);
+  background: color-mix(in srgb, var(--color-trail) 8%, var(--color-snow));
+}
+
+.detail-panel-accent {
+  border-left: 4px solid var(--accent-color, var(--color-trail));
+}
+
+.bottom-sheet {
+  transform: translateY(100%);
+  transition: transform 0.3s ease;
+}
+
+.bottom-sheet.is-open {
+  transform: translateY(0);
+}
+
+@media (min-width: 1024px) {
+  .bottom-sheet {
+    transform: none;
+    position: static;
+  }
+}

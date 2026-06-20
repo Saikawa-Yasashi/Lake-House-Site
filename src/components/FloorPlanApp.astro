@@ -1,0 +1,142 @@
+---
+import { floorPlan } from '../config/floorplan';
+---
+
+<section class="max-w-6xl mx-auto px-4 pb-8">
+  <p class="text-[var(--color-bark)] leading-relaxed mb-6 card p-5">{floorPlan.intro}</p>
+
+  <div id="floor-plan-app">
+    <div class="lg:grid lg:grid-cols-5 lg:gap-6">
+      <div class="lg:col-span-3 mb-4 lg:mb-0">
+        <div class="card p-4 overflow-hidden">
+          <p class="text-sm text-[var(--color-bark)] mb-3 font-semibold">Tap an area to explore →</p>
+          <div class="relative w-full overflow-x-auto">
+            <svg
+              id="floor-plan-svg"
+              viewBox={`0 0 ${floorPlan.imageWidth} ${floorPlan.imageHeight}`}
+              class="w-full h-auto max-h-[60vh] rounded-lg"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <image href={floorPlan.image} width={floorPlan.imageWidth} height={floorPlan.imageHeight} />
+              {floorPlan.rooms.map((room) => (
+                <polygon
+                  class="floor-plan-room"
+                  data-room-id={room.id}
+                  points={room.points}
+                  tabindex="0"
+                  role="button"
+                  aria-label={room.label}
+                />
+              ))}
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-2 hidden lg:block">
+        <div id="room-detail-panel" class="card detail-panel-accent p-6 sticky top-28 min-h-[320px]">
+          <div id="room-detail-empty" class="text-center py-12 text-[var(--color-bark)]">
+            <p class="text-4xl mb-3" aria-hidden="true">🏠</p>
+            <p class="font-semibold">Pick a room or area</p>
+            <p class="text-sm mt-2">Click the floor plan or list below</p>
+          </div>
+          <div id="room-detail-content" class="hidden"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-6">
+      <h2 class="font-[family-name:var(--font-heading)] text-xl text-[var(--color-pine)] mb-3">Layout overview</h2>
+      <div id="room-list" class="grid sm:grid-cols-2 gap-3"></div>
+    </div>
+  </div>
+
+  <div id="room-sheet-backdrop" class="fixed inset-0 bg-black/40 z-40 hidden lg:hidden" aria-hidden="true"></div>
+  <div
+    id="room-sheet"
+    class="bottom-sheet fixed inset-x-0 bottom-20 z-40 lg:hidden card rounded-b-none p-6 max-h-[70vh] overflow-y-auto hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="room-sheet-title"
+  >
+    <button type="button" id="room-sheet-close" class="absolute top-3 right-3 w-10 h-10 flex items-center justify-center rounded-full bg-[var(--color-trail-dust)] text-[var(--color-pine)] font-bold" aria-label="Close">✕</button>
+    <div id="room-sheet-content"></div>
+  </div>
+</section>
+
+<script define:vars={{ floorPlan }}>
+  const detailEmpty = document.getElementById('room-detail-empty');
+  const detailContent = document.getElementById('room-detail-content');
+  const roomList = document.getElementById('room-list');
+  const detailSheet = document.getElementById('room-sheet');
+  const detailSheetContent = document.getElementById('room-sheet-content');
+  const detailSheetBackdrop = document.getElementById('room-sheet-backdrop');
+  const detailSheetClose = document.getElementById('room-sheet-close');
+
+  function renderDetailHTML(room) {
+    const highlights = room.highlights?.length
+      ? `<ul class="mt-3 space-y-1 text-sm text-[var(--color-bark)]">${room.highlights.map((h) => `<li class="flex gap-2"><span>✓</span>${h}</li>`).join('')}</ul>`
+      : '';
+    const photo = room.photos?.[0] ? `<img src="${room.photos[0]}" alt="" class="w-full rounded-lg mt-4 aspect-video object-cover" loading="lazy" />` : '';
+
+    return `
+      <div style="--accent-color:#4A8C5C" class="detail-panel-accent pl-4">
+        <h3 id="room-sheet-title" class="font-[family-name:var(--font-heading)] text-2xl text-[var(--color-pine)]">${room.label}</h3>
+        <p class="mt-2 text-[var(--color-bark)] leading-relaxed">${room.description}</p>
+        ${highlights}${photo}
+      </div>`;
+  }
+
+  function showDetail(id) {
+    const room = floorPlan.rooms.find((r) => r.id === id);
+    if (!room) return;
+    const html = renderDetailHTML(room);
+
+    detailEmpty?.classList.add('hidden');
+    detailContent?.classList.remove('hidden');
+    if (detailContent) detailContent.innerHTML = html;
+    if (detailSheetContent) detailSheetContent.innerHTML = html;
+    detailSheet?.classList.remove('hidden');
+    detailSheet?.classList.add('is-open');
+    detailSheetBackdrop?.classList.remove('hidden');
+
+    document.querySelectorAll('.floor-plan-room').forEach((el) => {
+      el.classList.toggle('is-active', el.dataset.roomId === id);
+    });
+    document.querySelectorAll('.room-list-item').forEach((el) => {
+      el.classList.toggle('is-active', el.dataset.itemId === id);
+    });
+  }
+
+  function closeSheet() {
+    detailSheet?.classList.remove('is-open');
+    detailSheetBackdrop?.classList.add('hidden');
+    setTimeout(() => detailSheet?.classList.add('hidden'), 300);
+  }
+
+  function renderList() {
+    if (!roomList) return;
+    roomList.innerHTML = floorPlan.rooms.map((room) => `
+      <button type="button" class="room-list-item explore-list-item card p-4 text-left border-2 border-transparent transition-colors" data-item-id="${room.id}">
+        <p class="font-bold text-[var(--color-pine)]">${room.label}</p>
+        <p class="text-sm text-[var(--color-bark)] mt-1 line-clamp-2">${room.description}</p>
+      </button>`).join('');
+  }
+
+  document.querySelectorAll('.floor-plan-room').forEach((el) => {
+    el.addEventListener('click', () => showDetail(el.dataset.roomId));
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showDetail(el.dataset.roomId); }
+    });
+  });
+
+  roomList?.addEventListener('click', (e) => {
+    const btn = e.target.closest('.room-list-item');
+    if (btn) showDetail(btn.dataset.itemId);
+  });
+
+  detailSheetClose?.addEventListener('click', closeSheet);
+  detailSheetBackdrop?.addEventListener('click', closeSheet);
+
+  renderList();
+</script>

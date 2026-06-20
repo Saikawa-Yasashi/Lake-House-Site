@@ -1,0 +1,25 @@
+:root {
+  --color-pine: #2d5a3d;
+  --color-forest: #1e3d2b;
+  --color-trail: #4a8c5c;
+  --color-sky: #7ec8e3;
+  --color-sunset: #f4a261;
+  --color-berry: #c1666b;
+  --color-trail-dust: #f5ede0;
+  --color-bark: #6b4f3a;
+  --color-snow: #fafaf7;
+
+  --font-heading: "Fraunces", Georgia, serif;
+  --font-body: "Nunito", system-ui, sans-serif;
+
+  --radius-lg: 1rem;
+  --radius-pill: 9999px;
+
+  --shadow-soft: 0 4px 20px color-mix(in srgb, var(--color-pine) 12%, transparent);
+  --shadow-pin: 0 2px 8px color-mix(in srgb, var(--color-forest) 25%, transparent);
+
+  --category-downhill-ski: #7ec8e3;
+  --category-xc-ski: #c1666b;
+  --category-biking: #f4a261;
+  --category-hiking: #6b4f3a;
+}

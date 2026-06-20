@@ -1,0 +1,68 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { futurePossibilities } from '../config/content';
+
+const garageBlueprint = futurePossibilities.concepts.find(
+  (concept) => 'blueprint' in concept && concept.blueprint,
+)?.blueprint;
+---
+
+<BaseLayout title="Room for Future Vision" description="Inspiration for future possibilities — subject to due diligence and approvals.">
+  <PageHeader
+    title={futurePossibilities.title}
+    subtitle="Inspiration, not a promise."
+    emoji="💡"
+  />
+
+  <div class="max-w-3xl mx-auto px-4 pb-16 space-y-8">
+    <div class="card p-6 border-l-4 border-[var(--color-sunset)] bg-[var(--color-sunset)]/5">
+      <p class="text-[var(--color-bark)] leading-relaxed italic">{futurePossibilities.disclaimer}</p>
+    </div>
+
+    <div class="space-y-4">
+      {garageBlueprint && (
+        <figure class="card p-4">
+          <img
+            src={garageBlueprint.src}
+            alt={garageBlueprint.alt}
+            class="w-full rounded-lg border border-[var(--color-pine)]/10"
+            loading="lazy"
+            decoding="async"
+          />
+          <figcaption class="text-sm text-[var(--color-bark)] mt-2 text-center italic">
+            {garageBlueprint.caption}
+          </figcaption>
+        </figure>
+      )}
+
+      {futurePossibilities.concepts.map((concept) => (
+        <div class="card p-6">
+          <h2 class="font-[family-name:var(--font-heading)] text-xl text-[var(--color-pine)]">{concept.title}</h2>
+          <p class="text-[var(--color-bark)] mt-2 leading-relaxed">{concept.body}</p>
+        </div>
+      ))}
+    </div>
+
+    <div class="card p-6 bg-[var(--color-pine)]/5 border border-[var(--color-pine)]/15">
+      <h2 class="font-[family-name:var(--font-heading)] text-xl text-[var(--color-pine)] mb-2">
+        {futurePossibilities.buildingRules.title}
+      </h2>
+      <p class="text-[var(--color-bark)] leading-relaxed mb-4">
+        {futurePossibilities.buildingRules.intro}
+      </p>
+      <ul class="space-y-2 text-[var(--color-bark)]">
+        {futurePossibilities.buildingRules.items.map((item) => (
+          <li class="flex gap-2 leading-relaxed">
+            <span class="text-[var(--color-trail)] shrink-0" aria-hidden="true">•</span>
+            {item}
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <p class="text-sm text-[var(--color-bark)] text-center leading-relaxed">
+      {futurePossibilities.closingNote}
+    </p>
+  </div>
+</BaseLayout>

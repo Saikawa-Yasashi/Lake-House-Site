@@ -1,0 +1,28 @@
+---
+import type { AdventureCategory } from '../config/adventures';
+
+interface Props {
+  category: AdventureCategory | 'home';
+  class?: string;
+}
+
+const { category, class: className } = Astro.props;
+
+const icons: Record<AdventureCategory | 'home', string> = {
+  'downhill-ski': '<path d="M4 20 12 4l4 8 4-4 4 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 20h16" stroke="currentColor" stroke-width="2"/>',
+  'xc-ski': '<path d="M2 18h20M6 14l4-10 4 6 4-6 4 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  biking: '<circle cx="6" cy="17" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="17" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 17h3l3-7h4l2 7h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 10V7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  hiking: '<path d="M12 2v4M8 22l4-10 4 10M6 12l6-2 6 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="5" r="2" fill="currentColor"/>',
+  home: '<path d="M3 11 12 3l9 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 10v10h14V10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+};
+
+const svg = icons[category];
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  class={className}
+  aria-hidden="true"
+  set:html={svg}
+/>

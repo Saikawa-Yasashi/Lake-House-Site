@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import AreaMapApp from '../components/AreaMapApp.astro';
+import { areaIntro } from '../config/adventures';
+---
+
+<BaseLayout title="Explore the Area" description="Interactive map of lake access, trails, recreation, and local favorites near Island View Lane.">
+  <PageHeader
+    title={areaIntro.title}
+    subtitle="Tap the map to discover what's nearby."
+    emoji="🗺️"
+  />
+
+  <div class="max-w-4xl mx-auto px-4 pb-4 space-y-4">
+    {areaIntro.body.split('\n\n').map((para) => (
+      <p class="text-[var(--color-bark)] leading-relaxed">{para}</p>
+    ))}
+  </div>
+
+  <AreaMapApp />
+</BaseLayout>
